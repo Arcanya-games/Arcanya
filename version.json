@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.3",
   "date": "28/11/2026",
   "news": [
     {
@@ -16,6 +16,9 @@
     }
   ],
   "notes": [
+    "Les monstres ne donnent plus d'essences (camps, coffres, failles et boss en donnent toujours)",
+    "La carte du coin de l'écran se cache dans les menus",
+    "Grimoire : le nom des monnaies s'affiche en passant la souris dessus",
     "Musiques originales au menu et en jeu, avec un réglage Musique dans les Options",
     "Nouveau bouton « Quitter le jeu » dans le menu principal",
     "Échap pendant qu'Aëlys parle : ferme la bulle proprement et le jeu reprend",
