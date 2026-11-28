@@ -1,7 +1,13 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.0",
   "date": "28/11/2026",
   "news": [
+    {
+      "titre": "La musique d'Arcanya !",
+      "date": "28/11/2026",
+      "texte": "Des musiques originales au menu et pendant l'aventure.",
+      "couleur": "violet"
+    },
     {
       "titre": "Bienvenue dans Arcanya !",
       "date": "28/11/2026",
@@ -10,10 +16,17 @@
     }
   ],
   "notes": [
+    "Musiques originales au menu et en jeu, avec un réglage Musique dans les Options",
+    "Nouveau bouton « Quitter le jeu » dans le menu principal",
+    "Échap pendant qu'Aëlys parle : ferme la bulle proprement et le jeu reprend",
+    "Correction : la bulle d'Aëlys ne reste plus vide",
+    "Correction : le portrait d'Aëlys ne se fait plus remplacer par une icône",
+    "Correction : l'icône du vol est de retour",
     "Icônes intégrées au jeu : mêmes icônes sur tous les PC (Windows 7, 10, 11, Mac)",
     "Icônes cœur et gemmes visibles dans les récompenses",
     "Le panneau de Lumi ne passe plus sur l'aide en petite fenêtre",
     "Correction : on ne tombe plus dans le sol en reprenant une partie",
+    "Icônes visibles sur tous les ordinateurs",
     "Clic droit : tir simple avec un seul élément"
   ]
 }
