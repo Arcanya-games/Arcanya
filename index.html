@@ -2991,7 +2991,7 @@ function levelUpFx(){const oldT=titleOf(S.lvl-1),newT=titleOf(S.lvl);
       if(p>.55&&!boomed){boomed=1;shake=Math.max(shake,.22);puff(P.position.clone().setY(y+1),'#ffe27a',30,7,.7,3);try{staffFlash('#ffd65a',2)}catch(e){}}},
       end:()=>{scene.remove(im);mats.forEach(([m,e0])=>m.emissive.copy(e0))}})}catch(e){}
   fx('NIVEAU '+S.lvl,P.position.clone().setY(P.position.y+2.6),'#ffd65a',30);
-  S.ess+=10;lumiXp(20);const nNew=ALL.filter(k=>k.lv===S.lvl).length;toast('Niveau '+S.lvl+(newT!==oldT?' — '+newT+' !':' !')+(nNew?'\n📖 '+nNew+' nouvelle(s) compétence(s) dans le Grimoire (K)':''),'#ffd65a');applyStats();applyLevelLook()}
+  S.ess+=10;lumiXp(20);try{lvNote(S.lvl,oldT,newT)}catch(e){};applyStats();applyLevelLook()}
 
 // ---------- Éclats d'âme ✦ ----------
 if(S.shards==null)S.shards=0;if(!S.lsk)S.lsk=[];S.dmgAcc=S.dmgAcc||0;
@@ -3634,7 +3634,7 @@ const LMAX=30;if(!S.lumi)S.lumi={lvl:1,xp:0};
 const lumiNext=()=>Math.round((25*Math.pow(S.lumi.lvl,1.5)+35)/10)*10;
 function lumiXp(n){if(S.lumi.lvl>=LMAX)return;S.lumi.xp+=n;while(S.lumi.lvl<LMAX&&S.lumi.xp>=lumiNext()){S.lumi.xp-=lumiNext();S.lumi.lvl++;
   const p=wolf.position.clone().setY(wolf.position.y+1.4);fx('Lumi niv. '+S.lumi.lvl+' !',p,'#ffb3e6',22);for(let i=0;i<4;i++)fx('♥',p.clone().add(new THREE.Vector3((Math.random()-.5),Math.random()*.6,(Math.random()-.5))),'#ff9ccf',16);
-  burst(wolf.position.clone().setY(wolf.position.y+.6),'#ffb3e6',1.8);const nw=LU.filter(k=>k.lv===S.lumi.lvl).map(k=>k.n);toast('Lumi passe niveau '+S.lumi.lvl+' !'+(nw.length?'\n✨ Nouveau dans son Grimoire (L) : '+nw.join(', '):''),'#ffb3e6')}}
+  try{lumiLvFx()}catch(e){}try{lumiNote(S.lumi.lvl)}catch(e){}}}
 function lumiAtk(){return 3+S.lumi.lvl*1.2}
 function lumiMaxHp(){return 60+S.lumi.lvl*15+(lumiStage()-1)*40}
 {const c=$('lumiAv').getContext('2d'),px=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -10352,5 +10352,58 @@ window.MUSIC={next:()=>{nextAt=1},state:()=>({cur:curK,blocked,next:Math.round((
 })();</script>
 
 <style>body.menuOn #mini,body.menuOn #mapbtn{visibility:hidden!important}</style><script>/* carte cachée quand un menu est ouvert */setInterval(function(){try{const m=document.getElementById('menu');document.body.classList.toggle('menuOn',!!m&&!m.hidden)}catch(e){}},150)</script>
+<style>
+#lvN{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:58;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(420px,92vw)}
+#lvN .c{position:relative;padding:12px 16px 12px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(40,22,10,.95),rgba(20,10,4,.95));border:2px solid var(--b);box-shadow:0 0 0 2px #000,0 0 26px var(--g);color:#fff3d6;font:600 13px/1.45 system-ui;opacity:0;transform:translateY(-14px) scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+#lvN .c.on{opacity:1;transform:none}#lvN .c.off{opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
+#lvN .h{font:800 17px Cinzel,Georgia,serif;color:var(--t);letter-spacing:.03em;text-shadow:0 2px 0 #000;margin-bottom:6px}
+#lvN .h small{font:700 12px system-ui;color:#fff;opacity:.85;margin-left:6px}
+#lvN ul{margin:0;padding:0;list-style:none}#lvN li{padding:2px 0;opacity:0;animation:lvli .35s forwards}#lvN li b{color:var(--t)}
+@keyframes lvli{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+body.inmenu #lvN,body.menuOn #lvN{visibility:hidden}
+</style>
+<script>/* ===== Notification de niveau : ce que le nouveau niveau débloque ===== */(function(){
+const box=document.createElement('div');box.id='lvN';document.body.appendChild(box);
+const Q=[];let busy=0;
+function card(o,dur){const c=document.createElement('div');c.className='c';c.style.setProperty('--b',o.b);c.style.setProperty('--g',o.g);c.style.setProperty('--t',o.t);
+ c.innerHTML='<div class="h">'+o.h+(o.sub?'<small>'+o.sub+'</small>':'')+'</div><ul>'+o.L.map((x,i)=>'<li style="animation-delay:'+(.15+i*.12)+'s">'+x+'</li>').join('')+'</ul>';
+ box.appendChild(c);requestAnimationFrame(()=>c.classList.add('on'));const tick=()=>{try{if(typeof uiPaused==='function'&&uiPaused()){setTimeout(tick,400);return}}catch(e){}c.classList.add('off');setTimeout(()=>c.remove(),550)};setTimeout(tick,dur)}
+function show(o){const dur=4200+o.L.length*700;if(typeof nqPush==='function'){try{nqPush(()=>card(o,dur),dur/1000+.7,'LV|'+o.h);return}catch(e){}}Q.push(o);if(!busy)next()}
+function next(){const o=Q.shift();if(!o){busy=0;return}busy=1;const c=document.createElement('div');c.className='c';c.style.setProperty('--b',o.b);c.style.setProperty('--g',o.g);c.style.setProperty('--t',o.t);
+ c.innerHTML='<div class="h">'+o.h+(o.sub?'<small>'+o.sub+'</small>':'')+'</div><ul>'+o.L.map((x,i)=>'<li style="animation-delay:'+(.15+i*.12)+'s">'+x+'</li>').join('')+'</ul>';
+ box.appendChild(c);requestAnimationFrame(()=>c.classList.add('on'));const dur=4200+o.L.length*700;
+ const tick=()=>{try{if(typeof uiPaused==='function'&&uiPaused()){setTimeout(tick,400);return}}catch(e){}c.classList.add('off');setTimeout(()=>{c.remove();next()},550)};setTimeout(tick,dur)}
+const esc=t=>String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+window.lvNote=function(lv,oldT,newT){try{const L=[];
+ L.push('❤️ <b>+15</b> vie · 💧 <b>+10</b> mana · ⚔️ <b>+3</b> attaque');
+ if(newT&&newT!==oldT)L.push('👑 Nouveau titre : <b>'+esc(newT)+'</b>');
+ const sk=(typeof MSK!=='undefined'?MSK:[]).filter(k=>k.lv===lv);
+ const els=sk.filter(k=>/^el_/.test(k.id)),oth=sk.filter(k=>!/^el_/.test(k.id));
+ els.forEach(k=>L.push(k.i+' Nouvel élément : <b>'+esc(k.n)+'</b> — à apprendre dans le Grimoire (K)'));
+ if(oth.length)L.push('📖 À apprendre dans le Grimoire (K) : <b>'+oth.map(k=>esc(k.n)).join(', ')+'</b>');
+ try{STV.forEach(st=>{if(st.lv===lv&&lv>1)L.push('🔮 Nouveau bâton disponible : <b>'+esc(st.n)+'</b>')})}catch(e){}
+ try{ROBES.forEach(r=>{if(r[1]===lv)L.push('👘 Nouvelle robe : <b>'+esc(r[0])+'</b> (Mon personnage)')})}catch(e){}
+ try{if(AEL_LV.includes(lv))L.push('💬 Aëlys a quelque chose à te dire à la maison')}catch(e){}
+ L.push('<span style="color:#c9a8ff">◆</span> <b>+10</b> essences');
+ show({h:'⭐ Niveau '+lv,sub:'',L,b:'#ffd65a',g:'rgba(255,200,80,.5)',t:'#ffe27a'})}catch(e){}};
+window.lumiNote=function(lv){try{const nw=(typeof LU!=='undefined'?LU:[]).filter(k=>k.lv===lv);const L=['🐾 Lumi devient plus fort : <b>+attaque</b> · <b>+vie</b>'];
+ nw.forEach(k=>L.push(k.i+' Nouveau dans son Grimoire (L) : <b>'+esc(k.n)+'</b>'));
+ show({h:'🐺 Lumi niveau '+lv,L,b:'#b08cff',g:'rgba(150,100,255,.55)',t:'#d9c2ff'})}catch(e){}};
+/* animation violette de Lumi (même que le mage, en violet) */
+window.lumiLvFx=function(){try{const T=wolf;if(!T)return;const KS=.62,N=150,geo=new THREE.BoxGeometry(.08,.08,.08),mat=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),im=new THREE.InstancedMesh(geo,mat,N);im.frustumCulled=false;scene.add(im);
+ const C2=new THREE.Color(),D=[];for(let i=0;i<N;i++){D.push({a:Math.random()*6.28,r:(.9+Math.random()*.9)*KS,h:Math.random()*2.2*KS,sp:(4+Math.random()*4)*(Math.random()<.5?1:-1),s:.6+Math.random()*.9,o:new THREE.Vector3(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize(),ro:Math.random()*6});const k=Math.random();im.setColorAt(i,C2.set(k<.35?'#7a3cff':k<.75?'#b08cff':'#ecdcff'))}
+ const mats=[];T.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!mats.some(m=>m[0]===o.material))mats.push([o.material,o.material.emissive.clone()])});
+ const M=new THREE.Matrix4(),Qt=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3();let boom=0,t0=performance.now();
+ const step=()=>{const p=Math.min(1,(performance.now()-t0)/2400),t=p*2.4,x=T.position.x,y=T.position.y,z=T.position.z;
+  for(let i=0;i<N;i++){const d=D[i];let px,py,pz,sc;
+   if(p<.55){const k=p/.55,e=k*k,r=d.r*(1-e*.65),a=d.a+t*d.sp;px=x+Math.cos(a)*r;pz=z+Math.sin(a)*r;py=y+.15+d.h*(1-e*.3)+e*.3;sc=d.s*(.4+k*.8)}
+   else{const k=(p-.55)/.45,e=1-Math.pow(1-k,3),a=d.a+.55*2.4*d.sp,r=d.r*.35;px=x+Math.cos(a)*r+d.o.x*e*2.2;pz=z+Math.sin(a)*r+d.o.z*e*2.2;py=y+.15+d.h*.7+.3+d.o.y*e*1.6-k*k*.4;sc=d.s*1.2*(1-k)}
+   E.set(t*3+d.ro,t*2+d.ro,0);Qt.setFromEuler(E);M.compose(V.set(px,py,pz),Qt,SC.set(sc,sc,sc));im.setMatrixAt(i,M)}
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  const fl=p<.5?p/.5*.5:p<.6?.5+(p-.5)/.1*.5:Math.max(0,1-(p-.6)/.25);mats.forEach(([m,e0])=>m.emissive.setRGB(Math.max(e0.r,fl*.55),Math.max(e0.g,fl*.3),Math.max(e0.b,fl)));
+  if(p>.55&&!boom){boom=1;try{puff(T.position.clone().setY(y+.6),'#b08cff',26,6,.7,3)}catch(e){}}
+  if(p<1)requestAnimationFrame(step);else{scene.remove(im);geo.dispose();mats.forEach(([m,e0])=>m.emissive.copy(e0))}};requestAnimationFrame(step)}catch(e){}};
+})();</script>
+
 </body>
 </html>
