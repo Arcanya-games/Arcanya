@@ -1,9 +1,19 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.4",
   "date": "28/11/2026",
   "news": [
-    { "titre": "Nouvel écran de chargement", "date": "28/11/2026", "texte": "Fini le faux menu pause au démarrage du jeu.", "couleur": "violet" },
-    { "titre": "Bienvenue dans Arcanya !", "date": "28/11/2026", "texte": "Va parler à Aëlys sur son banc pour commencer l'aventure.", "couleur": "or" }
+    {
+      "titre": "Bienvenue dans Arcanya !",
+      "date": "28/11/2026",
+      "texte": "Va parler à Aëlys sur son banc pour commencer l'aventure.",
+      "couleur": "or"
+    }
   ],
-  "notes": [ "Écran de chargement au lancement", "Correction : le menu pause n'apparaît plus au démarrage" ]
+  "notes": [
+    "Icônes intégrées au jeu : mêmes icônes sur tous les PC (Windows 7, 10, 11, Mac)",
+    "Icônes cœur et gemmes visibles dans les récompenses",
+    "Le panneau de Lumi ne passe plus sur l'aide en petite fenêtre",
+    "Correction : on ne tombe plus dans le sol en reprenant une partie",
+    "Clic droit : tir simple avec un seul élément"
+  ]
 }
