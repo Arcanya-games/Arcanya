@@ -1,8 +1,9 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "date": "28/11/2026",
   "news": [
-    { "titre": "Bienvenue dans Arcanya !", "date": "28/11/2026", "texte": "Va parler à Aëlys sur son banc pour commencer l'aventure.", "couleur": "violet" }
+    { "titre": "Nouvel écran de chargement", "date": "28/11/2026", "texte": "Fini le faux menu pause au démarrage du jeu.", "couleur": "violet" },
+    { "titre": "Bienvenue dans Arcanya !", "date": "28/11/2026", "texte": "Va parler à Aëlys sur son banc pour commencer l'aventure.", "couleur": "or" }
   ],
-  "notes": [ "Première version d'Arcanya" ]
+  "notes": [ "Écran de chargement au lancement", "Correction : le menu pause n'apparaît plus au démarrage" ]
 }

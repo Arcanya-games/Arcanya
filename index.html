@@ -379,6 +379,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 </style>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,#3a2290 0%,#160c40 55%,#07041a 100%);transition:opacity .7s;font-family:'Press Start 2P',monospace;color:#e8dcff"><div style="font-size:clamp(30px,6vw,72px);letter-spacing:.12em;text-shadow:0 0 24px #a07aff,0 0 4px #fff">ARCANYA</div><div style="width:220px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden"><div style="width:40%;height:100%;background:linear-gradient(90deg,#ffd86b,#ffb02e);border-radius:4px;animation:bootb 1.1s ease-in-out infinite"></div></div><div style="font-size:11px;opacity:.75">Chargement…</div><style>@keyframes bootb{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}</style></div>
 <div id="menu">
   <canvas id="mcv"></canvas>
   <div id="mchar"><canvas id="mchr" width="600" height="520"></canvas></div>
@@ -2276,6 +2277,7 @@ $('splash').textContent=SPL[Math.floor(Math.random()*SPL.length)];
 if(hadSave){$('play').textContent="Reprendre l'aventure";$('mwel').textContent='Bon retour, mage !'}
 let NEWLOOK=!hadSave;try{if(localStorage.getItem('arcanya_newlook')){if(hadSave)localStorage.removeItem('arcanya_newlook');else NEWLOOK=true}}catch(e){}
 if(NEWLOOK){$('play').textContent="✨ Commencer l'aventure";$('mwel').textContent='Un nouveau monde t’attend : crée ton mage !'}
+window.BOOTN=0;
 // ---------- Sauvegardes (3 emplacements + export/import) ----------
 const SLK=i=>'arcanya_proto_slot_'+i;
 function curData(){return posData()}
@@ -5701,7 +5703,8 @@ function gobUpdate(dt,t){GOBF++;{if(!PVI){PVL.copy(P.position);PVI=1}const k=Mat
 let curEss=-1,curSh=-1,lhT=0,wasMenu=null;const clock=new THREE.Clock();
 let errN=0;function errShow(err){errN++;console.error(err);let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;max-width:60vw;font:11px monospace;color:#ffb0a0;background:rgba(40,0,0,.75);padding:6px 8px;border-radius:6px;pointer-events:none';document.body.appendChild(d)}
   d.textContent='Bug ('+errN+') : '+(err&&err.message)+' — '+((err&&err.stack||'').split('\n').slice(1,3).join(' | ')||'').trim().slice(0,220)}
-let LASTF=0;function loop(){requestAnimationFrame(loop);if(OPT2.fps){const nw=performance.now();if(nw-LASTF<1000/OPT2.fps-1.5)return;LASTF=nw}if(window.SHIPIN_ON)return;try{loop2()}catch(err){errShow(err);try{flushTerrain();SKY.position.copy(camera.position);renderer.render(scene,camera)}catch(e2){}}}
+if(window.BOOTN==null)window.BOOTN=-1;function bootHide(){const b=document.getElementById('boot');if(!b||b.dataset.h)return;b.dataset.h=1;b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),800)}setTimeout(bootHide,15000);
+let LASTF=0;function loop(){requestAnimationFrame(loop);if(window.BOOTN>=0&&++window.BOOTN==25)bootHide();if(OPT2.fps){const nw=performance.now();if(nw-LASTF<1000/OPT2.fps-1.5)return;LASTF=nw}if(window.SHIPIN_ON)return;try{loop2()}catch(err){errShow(err);try{flushTerrain();SKY.position.copy(camera.position);renderer.render(scene,camera)}catch(e2){}}}
 
 // ---------- animation de chute (bras qui battent, jambes, cape) + réception ----------
 const FALLA={f:0,land:0,hard:0,vy:0,hag:0,ok:false,wt:0};
