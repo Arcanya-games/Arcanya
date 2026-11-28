@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "date": "28/11/2026",
+  "news": [
+    { "titre": "Bienvenue dans Arcanya !", "date": "28/11/2026", "texte": "Va parler à Aëlys sur son banc pour commencer l'aventure.", "couleur": "violet" }
+  ],
+  "notes": [ "Première version d'Arcanya" ]
+}
