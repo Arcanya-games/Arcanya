@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='0.9.5'</script>
+<script>window.ARC_VER='0.9.6'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -600,7 +600,7 @@ const SKY=new THREE.Group();scene.add(SKY);
  for(let i=0;i<g.attributes.position.count;i++){const y=g.attributes.position.getY(i)/300,cc=y>0?mid.clone().lerp(top,Math.min(1,y*1.6)):mid.clone().lerp(low,Math.min(1,-y*3));c.push(cc.r,cc.g,cc.b)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
  {const sm=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sm.renderOrder=-10;sm.frustumCulled=false;SKY.add(sm);SKY.userData.sky=sm}
- {const N1=1500,N2=1100,pos=[],sz=[],ph=[],col=[];const CL=[[1,1,1],[.78,.86,1],[1,.93,.78],[.88,.8,1],[1,.85,.95]];
+ {const N1=1100,N2=800,pos=[],sz=[],ph=[],col=[];const CL=[[1,1,1],[.78,.86,1],[1,.93,.78],[.88,.8,1],[1,.85,.95]];
   const add=(x,y,z,s,c)=>{const l=Math.hypot(x,y,z)||1;pos.push(x/l*280,y/l*280,z/l*280);sz.push(s);ph.push(Math.random());col.push(...c)};
   for(let i=0;i<N1;i++){const a=Math.random()*6.283,y=Math.random()*1.05-.05,r=Math.sqrt(1-y*y),b=Math.random();add(Math.cos(a)*r,y,Math.sin(a)*r,b<.03?5.5+Math.random()*2.5:b<.18?3+Math.random()*1.6:1.4+Math.random()*1.5,CL[(Math.random()*5)|0])}
   const ax=new THREE.Vector3(.35,.55,.76).normalize(),u=new THREE.Vector3(1,0,0).cross(ax).normalize(),v=ax.clone().cross(u);
@@ -608,8 +608,8 @@ const SKY=new THREE.Group();scene.add(SKY);
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setAttribute('sz',new THREE.Float32BufferAttribute(sz,1));sg.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));sg.setAttribute('col',new THREE.Float32BufferAttribute(col,3));
   const U={uT:{value:0},uK:{value:0},uPR:{value:Math.min(2,devicePixelRatio||1)}};SKY.userData.starU=U;
   const sm=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-   vertexShader:'attribute float sz;attribute float ph;attribute vec3 col;uniform float uT;uniform float uK;uniform float uPR;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;float tw=0.62+0.38*sin(uT*(1.2+ph*2.2)+ph*6.283);vA=uK*tw;vC=col;gl_PointSize=sz*(0.85+0.3*tw)*uPR*1.6;}',
-   fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord-0.5;float d=length(p);if(d>0.5)discard;float h=smoothstep(0.5,0.0,d);float c=smoothstep(0.16,0.0,d);gl_FragColor=vec4(vC*(h*h*0.55+c),1.0)*vA;}'});
+   vertexShader:'attribute float sz;attribute float ph;attribute vec3 col;uniform float uT;uniform float uK;uniform float uPR;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;float tw=0.62+0.38*sin(uT*(1.2+ph*2.2)+ph*6.283);vA=uK*tw;vC=col;gl_PointSize=min(sz*(0.85+0.3*tw)*uPR*1.25,14.0*uPR);}',
+   fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord-0.5;float d=length(p);if(d>0.5)discard;float h=smoothstep(0.5,0.0,d);float c=smoothstep(0.2,0.0,d);gl_FragColor=vec4(vC*(h*h*0.6+c*1.15),1.0)*vA;}'});
   const pt=new THREE.Points(sg,sm);pt.renderOrder=-9;pt.frustumCulled=false;SKY.add(pt);
   // voie lactée : bande de nébuleuse douce
   const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const x=cv.getContext('2d');let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
