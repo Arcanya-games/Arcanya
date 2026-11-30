@@ -230,7 +230,7 @@ function form(){const I=info();$b('bbox').innerHTML=`<h3>${type==='bug'?'🐞 Si
 <div class="seg"><button data-t="bug" class="${type==='bug'?'on':''}">🐞 Un bug</button><button data-t="idee" class="${type==='idee'?'on':''}">💡 Une idée</button></div>
 <label>${type==='bug'?'Où est le problème ?':'Ton idée concerne…'}</label><div class="chips">${CATS[type].map(c=>`<button class="${c===cat?'on':''}">${c}</button>`).join('')}</div>
 <label>${type==='bug'?"Explique ce qui s'est passé":'Décris ton idée'}</label><textarea id="bmsg" maxlength="1000" placeholder="${type==='bug'?'Ex : la mise à jour reste bloquée à 50 %…':'Ex : ce serait trop bien de pouvoir monter sur Lumi !'}"></textarea><div class="cnt" id="bcnt">0 / 1000</div>
-<label>Ton pseudo (facultatif)</label><input id="bps" maxlength="40" placeholder="Pour qu'on puisse te remercier 😉">
+<label>Ton pseudo (facultatif)</label><input id="bps" maxlength="40" placeholder="Pour qu'on puisse te remercier !">
 ${type==='bug'?`<div class="auto">✅ <b>Ajouté automatiquement :</b> version ${I.version} · ${I.systeme} · écran ${I.ecran} · langue ${I.langue}</div>`:''}
 <div class="row2"><button class="cancel" id="bcc">Annuler</button><button class="send" id="bsd" disabled>Envoyer ✉️</button></div>`;
  document.querySelectorAll('#bbox .seg button').forEach(b=>b.onclick=()=>{type=b.dataset.t;cat='';form()});
