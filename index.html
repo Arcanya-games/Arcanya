@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='0.3.6'</script>
+<script>window.ARC_VER='0.4.7'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -832,16 +832,35 @@ P.position.copy(spawn);
 var HOUSE=null;HOUSE={x:Math.floor(spawn.x),z:Math.floor(spawn.z-13)+.5,k:1.45};function inHouseCore(x,z){if(!HOUSE)return false;const lx=x-HOUSE.x,lz=z-HOUSE.z;return (Math.abs(lx)<6.8&&lz>-6&&lz<8.2)||(Math.abs(lx)<1.3&&lz>=8.2&&lz<15.8)||Math.hypot(lx-6.4,lz-12.2)<1.3}
 function safeZone(x,z){if(HOUSE&&Math.hypot(x-HOUSE.x,z-HOUSE.z)<60)return true;if(typeof vilIn==='function'&&vilIn(x,z,30))return true;if(typeof CITY!=='undefined'&&CITY&&CITY.built&&Math.hypot(x-CITY.O.x,z-CITY.O.z)<95)return true;if(typeof spawn!=='undefined'&&Math.hypot(x-spawn.x,z-spawn.z)<45)return true;return false}// aucun monstre de nuit n'apparaît près de chez toi
 function inHouseA(x,z){return !!HOUSE&&Math.abs(x-HOUSE.x)<10&&z>HOUSE.z-8.5&&z<HOUSE.z+15.5}
+// ---------- « Trou magique » : les arbres entre la caméra et le mage s'effacent ----------
+const CUT={uPP:{value:new THREE.Vector3()},uCP:{value:new THREE.Vector3()},uCR:{value:2.2},uOn:{value:1},uPS:{value:new THREE.Vector2(.5,.5)},uRes:{value:new THREE.Vector2(1,1)},uAsp:{value:1},uPD:{value:5}};
+function cutMat(mat,key){const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{if(prev)prev.call(mat,sh,r);
+  sh.uniforms.uPP=CUT.uPP;sh.uniforms.uCP=CUT.uCP;sh.uniforms.uCR=CUT.uCR;sh.uniforms.uOn=CUT.uOn;sh.uniforms.uPS=CUT.uPS;sh.uniforms.uRes=CUT.uRes;sh.uniforms.uAsp=CUT.uAsp;sh.uniforms.uPD=CUT.uPD;
+  sh.vertexShader='uniform vec3 uCP;uniform vec3 uPP;varying vec3 vCW;varying float vHid;varying float vBush;\n'+sh.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n{vec4 cw=vec4(transformed,1.0);vHid=0.0;vBush=0.0;\n#ifdef USE_INSTANCING\ncw=instanceMatrix*cw;{vec3 ip=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;vec3 hs=0.5*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz))+vec3(0.35);vec3 dd=abs(uCP-ip);if(dd.x<hs.x+0.25&&dd.y<hs.y+0.25&&dd.z<hs.z+0.25)vHid=1.0;if(max(max(hs.x,hs.y),hs.z)<1.4)vBush=1.0;}\n#endif\nvCW=(modelMatrix*cw).xyz;}');
+  sh.fragmentShader=(key==='l'||key==='ol'?'#define CUT_LEAF\n':'')+'uniform vec3 uPP;uniform vec3 uCP;uniform float uCR;uniform float uOn;uniform vec2 uPS;uniform vec2 uRes;uniform float uAsp;uniform float uPD;varying vec3 vCW;varying float vHid;varying float vBush;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+if(vHid>0.5)discard;
+float cutG=0.0;
+if(uOn>0.5){float fd=distance(vCW,uCP);
+ float kc=1.0-smoothstep(1.4,2.6,fd);
+ float ks=0.0;if(fd<uPD-0.6
+#ifdef CUT_LEAF
+&&(vBush<0.5||vCW.y-uPP.y>0.35||fd<1.6)
+#endif
+){vec2 sp=gl_FragCoord.xy/uRes;float d=length((sp-uPS)*vec2(uAsp,1.0));float R=clamp(1.9/max(uPD,1.0),0.13,0.42);
+  ks=1.0-smoothstep(R*0.62,R,d);ks*=smoothstep(0.0,1.2,uPD-0.6-fd)*0.5+0.5;if(d<R*0.62)ks=1.0;}
+ float k=max(kc,ks);float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));if(k>0.999||k>n)discard;}`)};
+ const pk=mat.customProgramCacheKey?mat.customProgramCacheKey.bind(mat):()=> '';mat.customProgramCacheKey=()=>pk()+'cut'+key;return mat}
+const olTree=new THREE.MeshBasicMaterial({color:'#000',side:THREE.BackSide});
 // ---------- Arbres par zone (instanciés) ----------
-const MAXT=2600,trunkM=new THREE.InstancedMesh(cubeGeo,new THREE.MeshToonMaterial({gradientMap:grad}),MAXT*5),
-  leafM=new THREE.InstancedMesh(cubeGeo,swayMat(new THREE.MeshToonMaterial({gradientMap:grad}),'leaf'),MAXT*7),
-  olL=new THREE.InstancedMesh(cubeGeo,swayMat(new THREE.MeshBasicMaterial({color:'#000',side:THREE.BackSide}),'leaf'),MAXT*7),
-  olM=new THREE.InstancedMesh(cubeGeo,outlineMat,MAXT*11);
+const MAXT=2600,trunkM=new THREE.InstancedMesh(cubeGeo,cutMat(new THREE.MeshToonMaterial({gradientMap:grad}),'t'),MAXT*5),
+  leafM=new THREE.InstancedMesh(cubeGeo,cutMat(swayMat(new THREE.MeshToonMaterial({gradientMap:grad}),'leaf'),'l'),MAXT*7),
+  olL=new THREE.InstancedMesh(cubeGeo,cutMat(swayMat(new THREE.MeshBasicMaterial({color:'#000',side:THREE.BackSide}),'leaf'),'ol'),MAXT*7),
+  olM=new THREE.InstancedMesh(cubeGeo,cutMat(olTree,'om'),MAXT*11);
 [trunkM,leafM].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.n=0;m.setColorAt(0,col.set('#000'));scene.add(m)});olM.n=0;scene.add(olM);olL.n=0;scene.add(olL);
 const trees=[],SOL=new Map();let curS=null;
 function addSol(x,y,z,w,h,d){if(!curS)return;const i0=Math.floor(x-w/2+.08),i1=Math.floor(x+w/2-.08),j0=Math.floor(z-d/2+.08),j1=Math.floor(z+d/2-.08);
-  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=cellOf(i+.5,j+.5);if(k<0)continue;const iv=[y,y+h];if(!SOL.has(k))SOL.set(k,[]);SOL.get(k).push(iv);curS.push([k,iv])}}
-function tb(M,x,y,z,w,h,d,c,L,ol=true){if(ol&&M!==leafM)addSol(x,y,z,w,h,d);const i=M.n++;
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=cellOf(i+.5,j+.5);if(k<0)continue;const iv=[y,y+h];iv.tree=1;if(!SOL.has(k))SOL.set(k,[]);SOL.get(k).push(iv);curS.push([k,iv])}}
+function tb(M,x,y,z,w,h,d,c,L,ol=true){if(ol&&M!==leafM&&h>=.9)addSol(x,y,z,Math.max(.45,w-.45),h,Math.max(.45,d-.45));const i=M.n++;
   mtx.makeScale(w,h,d);mtx.setPosition(x,y,z);M.setMatrixAt(i,mtx);M.setColorAt(i,col.set(c));L.push([M,i]);
   if(ol){const OM=M===leafM?olL:olM,o=OM.n++;mtx.makeScale(w+.14,h+.14,d+.14);mtx.setPosition(x,y-.07,z);OM.setMatrixAt(o,mtx);L.push([OM,o])}}
 const hsl=(h,s,l)=>new THREE.Color().setHSL(h,s,l).getStyle();
@@ -1618,6 +1637,7 @@ const v3=new THREE.Vector3();function proj(p){v3.copy(p).project(camera);return{
 
 // Sol réactif
 const cellFx=new Map(),CFX={burn:'#2e2430',mud:'#6b4a2b',lava:'#ff5a1f',ice:'#cdeeff',obsid:'#1a1420'},raised=[];
+
 function burnTree(tr){tr.L.forEach(([M,i])=>M.setMatrixAt(i,ZERO));trunkM.instanceMatrix.needsUpdate=leafM.instanceMatrix.needsUpdate=olM.instanceMatrix.needsUpdate=olL.instanceMatrix.needsUpdate=true;
   tr.S.forEach(([k,iv])=>{const a=SOL.get(k);if(a){const i=a.indexOf(iv);if(i>=0)a.splice(i,1)}});puff(new THREE.Vector3(tr.x,T[tr.k]+4,tr.z),'#ff8a2a',25,6,1);puff(new THREE.Vector3(tr.x,T[tr.k]+4,tr.z),'#3a3040',15,4,1.2);trees.splice(trees.indexOf(tr),1)}
 function paint(cx,cz,r,type,dur){for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++){if(x*x+z*z>r*r)continue;const k=cellOf(cx+x,cz+z);if(k<0)continue;
@@ -1726,7 +1746,8 @@ function tryMove(dx,dz){const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dz)
   for(let s=0;s<steps;s++){const sx=dx/steps,sz=dz/steps;
     let y=canBe(P.position.x+sx,P.position.z,P.position.y);if(y!==null){P.position.x+=sx;P.position.y=y}
     y=canBe(P.position.x,P.position.z+sz,P.position.y);if(y!==null){P.position.z+=sz;P.position.y=y}}}
-function camSolid(x,y,z){if(HOUSE&&HS.inside){const lx=(x-HOUSE.x)/HOUSE.k,lz=(z-HOUSE.z)/HOUSE.k,ly=(y-HS.h0)/HOUSE.k;if(Math.abs(lx)<4.7&&lz>-4.2&&lz<4.8&&(lz>3.05||ly>3.55))return false}return inSolid(x,y,z)}
+function camSolid(x,y,z){if(HOUSE&&HS.inside){const lx=(x-HOUSE.x)/HOUSE.k,lz=(z-HOUSE.z)/HOUSE.k,ly=(y-HS.h0)/HOUSE.k;if(Math.abs(lx)<4.7&&lz>-4.2&&lz<4.8&&(lz>3.05||ly>3.55))return false}return inSolidCam(x,y,z)}
+function inSolidCam(x,y,z){const k=cellOf(x,z);if(k<0||y<T[k]+.15)return true;const L=SOL.get(k);if(L)for(const iv of L)if(!iv.tree&&y>iv[0]-.15&&y<iv[1]+.15)return true;return false}
 function inSolid(x,y,z){const k=cellOf(x,z);if(k<0||y<T[k]+.15)return true;const L=SOL.get(k);if(L)for(const [a,b] of L)if(y>a-.15&&y<b+.15)return true;return false}
 // ---------- Écran de mort ----------
 let DEAD=false;const RUN={t0:performance.now(),kills:0};
@@ -5764,7 +5785,7 @@ let curEss=-1,curSh=-1,lhT=0,wasMenu=null;const clock=new THREE.Clock();
 let errN=0;function errShow(err){errN++;console.error(err);let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;max-width:60vw;font:11px monospace;color:#ffb0a0;background:rgba(40,0,0,.75);padding:6px 8px;border-radius:6px;pointer-events:none';document.body.appendChild(d)}
   d.textContent='Bug ('+errN+') : '+(err&&err.message)+' — '+((err&&err.stack||'').split('\n').slice(1,3).join(' | ')||'').trim().slice(0,220)}
 if(window.BOOTN==null)window.BOOTN=-1;function bootHide(){const b=document.getElementById('boot');if(!b||b.dataset.h)return;b.dataset.h=1;b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),800)}setTimeout(bootHide,15000);
-let LASTF=0;function loop(){requestAnimationFrame(loop);if(window.BOOTN>=0&&++window.BOOTN==25)bootHide();if(OPT2.fps){const nw=performance.now();if(nw-LASTF<1000/OPT2.fps-1.5)return;LASTF=nw}if(window.SHIPIN_ON)return;try{loop2()}catch(err){errShow(err);try{flushTerrain();SKY.position.copy(camera.position);renderer.render(scene,camera)}catch(e2){}}}
+let LASTF=0;function loop(){requestAnimationFrame(loop);try{CUT.uPP.value.set(P.position.x,P.position.y+1.0,P.position.z);CUT.uCP.value.setFromMatrixPosition(camera.matrixWorld);const _v=CUT._v||(CUT._v=new THREE.Vector3());_v.set(P.position.x,P.position.y+1.15,P.position.z);CUT.uPD.value=_v.distanceTo(CUT.uCP.value);_v.project(camera);CUT.uPS.value.set(_v.x*.5+.5,_v.y*.5+.5);renderer.getDrawingBufferSize(CUT.uRes.value);CUT.uAsp.value=CUT.uRes.value.x/Math.max(1,CUT.uRes.value.y)}catch(_){}if(window.BOOTN>=0&&++window.BOOTN==25)bootHide();if(OPT2.fps){const nw=performance.now();if(nw-LASTF<1000/OPT2.fps-1.5)return;LASTF=nw}if(window.SHIPIN_ON)return;try{loop2()}catch(err){errShow(err);try{flushTerrain();SKY.position.copy(camera.position);renderer.render(scene,camera)}catch(e2){}}}
 
 // ---------- animation de chute (bras qui battent, jambes, cape) + réception ----------
 const FALLA={f:0,land:0,hard:0,vy:0,hag:0,ok:false,wt:0};
