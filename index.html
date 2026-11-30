@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='0.9.1'</script>
+<script>window.ARC_VER='0.9.5'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -1647,7 +1647,7 @@ const roll=new THREE.Vector3(),keys={},slots=[];
 
 // ---------- Effets ----------
 const fxs=[],parts=[],pGeo=new THREE.BoxGeometry(.15,.15,.15),pMats={};
-const FXPOOL=[];function fx(txt,pos,color,size=18){const d=FXPOOL.pop()||document.createElement('div');d.className='fx';d.style.left='0px';d.style.top='0px';d.style.opacity=1;d.style.display='';d.textContent=txt;d.style.color=color;const big=/^(CRIT|FONTE)|^-\d/.test(String(txt));size=Math.round(size*1.25);d.style.fontSize=size+'px';document.body.appendChild(d);if(fxs.length>40){const o=fxs.shift();o.d.style.display='none';FXPOOL.push(o.d)}fxs.push({d,p:pos.clone(),t:0,dx:(Math.random()-.5)*40,big,life:big?1.15:1})}
+const FXPOOL=[];function fx(txt,pos,color,size=18){const d=FXPOOL.pop()||document.createElement('div');d.className='fx';d.style.left='0px';d.style.top='0px';d.style.opacity=1;d.style.display='';d.textContent=txt;d.style.color=color;const big=/^(CRIT|FONTE)|^-\d/.test(String(txt));size=Math.round(size*1.25);d.style.fontSize=size+'px';if(d.parentNode!==document.body)document.body.appendChild(d);if(fxs.length>40){const o=fxs.shift();o.d.style.display='none';FXPOOL.push(o.d)}fxs.push({d,p:pos.clone(),t:0,dx:(Math.random()-.5)*40,big,life:big?1.15:1})}
 let PIM=null;const PCOL={},_pm=new THREE.Matrix4();function pim(){if(!PIM){PIM=new THREE.InstancedMesh(pGeo,new THREE.MeshBasicMaterial({color:'#ffffff'}),1400);PIM.frustumCulled=false;PIM.setColorAt(0,new THREE.Color());PIM.count=0;scene.add(PIM)}return PIM}
 function puff(pos,c,n=12,sp=4,life=.7,gr=10){pim();if(OPT2.pd<1){n=n*OPT2.pd;n=Math.floor(n)+(Math.random()<n%1?1:0);if(n<=0)return}const C=PCOL[c]||(PCOL[c]=new THREE.Color(c));
   for(let i=0;i<n;i++){if(parts.length>=1400)return;const q=QPOOL.pop()||{v:new THREE.Vector3()};if(!q.p)q.p=new THREE.Vector3();q.p.copy(pos);q.c=C;
@@ -8596,9 +8596,7 @@ const UI={
  g:[{sec:'Commandes'},
     {k:'sens',t:'sld',l:'Sensibilité de la souris',d:'Vitesse de la caméra.',min:.3,max:2.5,ic:['🖱️','🖱️','🖱️','🖱️'],nomute:1},
     {sec:'Affichage'},
-    {k:'cnt',t:'sw',l:"Compteur d'images/s",d:'Affiche les FPS en bas à gauche (comme F3).'},
-    {sec:'Test du prototype'},
-    {t:'btns',l:'Outils',d:'Pour tester le jeu.',b:[['Recommencer au niveau 1','red','l1']]}]
+    {k:'cnt',t:'sw',l:"Compteur d'images/s",d:'Affiche les FPS en bas à gauche (comme F3).'}]
 };
 function detect(){for(const k in PRE){const p=PRE[k];if(p.res===O.res&&p.sh===O.sh&&p.pd===O.pd&&p.aa===O.aa&&p.shp===(O.shp||0))return k}return 'perso'}
 let st=0;function saved(){apply();try{localStorage.setItem('arcanya_opt2',JSON.stringify(O))}catch(e){}$('ox-sv').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('ox-sv').classList.remove('on'),1100)}
