@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='0.6.2'</script>
+<script>window.ARC_VER='0.6.3'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -10539,5 +10539,15 @@ function tick(){requestAnimationFrame(tick);try{
 requestAnimationFrame(tick);
 })();</script>
 
+<script>(function(){const U=['https://arcanya-e25c2-default-rtdb.europe-west1.firebasedatabase.app','https://arcanya-e25c2-default-rtdb.firebaseio.com'];let B=null;
+let id=null;try{id=localStorage.getItem('arcanya_pid');if(!id){id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('arcanya_pid',id)}}catch(e){id='x'+Date.now().toString(36)}
+async function base(){if(B)return B;for(const u of U){try{const r=await fetch(u+'/launches.json',{cache:'no-store'});if(r.ok){B=u;return u}}catch(e){}}return null}
+async function put(p,v){const b=await base();if(!b)return;try{await fetch(b+'/'+p+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true})}catch(e){}}
+function beat(){if(!document.hidden)put('online/'+id,Date.now())}
+async function go(){await base();if(!B)return;put('players/'+id,Date.now());put('launches',{'.sv':{'increment':1}});beat();setInterval(beat,60000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+addEventListener('pagehide',()=>{if(B)try{fetch(B+'/online/'+id+'.json',{method:'DELETE',keepalive:true})}catch(e){}});
+setTimeout(go,3000)})();
+</script>
 </body>
 </html>

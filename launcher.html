@@ -80,7 +80,7 @@ h2{margin:34px 0 14px;font:900 13px Nunito;letter-spacing:.2em;color:#ffd86b}
 </main>
 
 <div id="bot">
-<div id="inf"><div class="v" id="ver">Arcanya</div><div class="s" id="st">Recherche de mises à jour…</div><div id="bar"><i id="bi"></i></div></div>
+<div id="inf"><div class="v" id="ver">Arcanya</div><div id="onl" style="display:none;font:800 12px Nunito,system-ui;color:#7ef0a6;margin:2px 0"></div><div class="s" id="st">Recherche de mises à jour…</div><div id="bar"><i id="bi"></i></div></div>
 <button id="off">Jouer hors ligne</button>
 <button id="go" disabled>JOUER</button>
 </div>
@@ -250,4 +250,8 @@ function fx(t){const v=t.nodeValue,p=t.parentNode;if(!v||!p||SK[p.nodeName]||!TE
  if(l<v.length)fr.appendChild(document.createTextNode(v.slice(l)));p.replaceChild(fr,t)}
 function walk(n){if(n.nodeType===3)return fx(n);if(n.nodeType!==1||SK[n.nodeName])return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),a=[];let t;while((t=w.nextNode()))if(TEST.test(t.nodeValue))a.push(t);a.forEach(fx)}
 walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fx(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})})()</script>
+<script>(function(){const U=['https://arcanya-e25c2-default-rtdb.europe-west1.firebasedatabase.app','https://arcanya-e25c2-default-rtdb.firebaseio.com'];let B=null;const el=document.getElementById('onl');
+async function upd(){try{if(!B){for(const u of U){try{const r=await fetch(u+'/launches.json',{cache:'no-store'});if(r.ok){B=u;break}}catch(e){}}}if(!B)return;const r=await fetch(B+'/online.json',{cache:'no-store'});const o=await r.json()||{};const now=Date.now();const n=Object.values(o).filter(v=>typeof v==='number'&&now-v<150000).length;let en=false;try{en=localStorage.getItem('arcanya_lang')==='en'}catch(e){}
+el.innerHTML='<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fd46a;box-shadow:0 0 6px #3fd46a;margin-right:6px;vertical-align:1px"></i>'+n+(en?(n>1?' players online':' player online'):(n>1?' joueurs en ligne':' joueur en ligne'));el.style.display='block'}catch(e){}}
+upd();setInterval(upd,30000)})();</script>
 </body></html>
