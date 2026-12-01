@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='1.0.6'</script>
+<script>window.ARC_VER='1.0.7'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -1693,7 +1693,7 @@ function killEnemy(e,why){monFirstKill(e);if(e.tot){try{hutTotDown(e)}catch(er){
   puff(e.g.position.clone().setY(e.g.position.y+.4),'#9cff3c',16);puff(e.g.position.clone().setY(e.g.position.y+.4),'#ffffff',10);
   if(why)fx(why,e.g.position.clone().setY(e.g.position.y+1.2),'#9fdcff',16);
   if(e.gob){dying.push({g:e.g,t:0})}else scene.remove(e.g);e.bar.remove();enemies.splice(enemies.indexOf(e),1);S.pur++;if(e.gob){if(e.dun&&!e.boss&&DUN.on){if(Math.random()<(e.rider?.7:.35))dropHeart(e.g.position,e.rider?2:1);if(Math.random()<(e.rider?.6:.35))dropMana(e.g.position,1)}rewardKill(e);if(e.rider)riderDown(e);if(e.boss)bossDown(e);if(e.crys)crystalDown(e);if(e.gid){if(!S.prGuard)S.prGuard={};S.prGuard[e.gid]=1;saveGame()}campKill(e.home)}else{gainXp(12*e.lvl);setTimeout(spawnEnemy,5000)}}
-const XPC={l:-1,x:-1};function xpNeed(l){const f=l<=10?1:1+(l-10)*.06;return Math.round((78*Math.pow(l,1.6)+50)*f/10)*10}
+const XPC={l:-1,x:-1};function xpNeed(l){const f=l<=10?1:1+(l-10)*.06,m=l<=10?1:l<=20?1+.4*(l-10)/10:1.4+.2*Math.min(1,(l-20)/30);return Math.round((78*Math.pow(l,1.6)+50)*f*m/10)*10}
 function gainXp(x){if(S.lvl>=50)return;S.xp+=x;while(S.xp>=S.next&&S.lvl<50){S.xp-=S.next;S.lvl++;S.next=xpNeed(S.lvl);S.maxHp+=15;S.hp=S.maxHp;S.maxMp+=10;S.mp=S.maxMp;S.atk+=3;levelUpFx()}}
 
 // ---------- Magie combinée ----------
