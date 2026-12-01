@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='1.0.3'</script>
+<script>window.ARC_VER='1.0.4'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -3171,7 +3171,7 @@ const LU=[
  {id:'e4',t:'lu',i:'🐺',n:'Grand esprit',lv:25,c:300,req:['e3'],d:'9 queues · taille ×2',ev:1},
  ...LSK.map((k,i)=>({id:k.id,t:'lu',i:['🦷','💨','🌀','🔥','💫','💜','🌈','👑'][i],n:k.n,lv:[2,4,7,10,13,17,21,27][i],c:k.c,req:i===7?['e3']:[],d:k.d+(k.act?' · spécial G':'')}))];
 const PRICE=(c,m)=>c?Math.max(5,Math.round(c*m/5)*5):0;
-const ALL=[...MSK.map(k=>({...k,cur:'ess',c:PRICE(k.c,1.75)})),...LU.map(k=>({...k,cur:'sh',c:PRICE(k.c,2.0)}))];
+const ALL=[...MSK.map(k=>({...k,cur:'ess',c:PRICE(k.c,1.75)})),...LU.map(k=>({...k,cur:'sh',c:PRICE(k.c,3.0)}))];
 const owns=k=>k.cur==='sh'?S.lsk.includes(k.id):hasMS(k.id);
 const lvOf=k=>k.cur==='sh'?S.lumi.lvl:S.lvl;
 function stOf(k){if(owns(k))return'own';if(lvOf(k)<k.lv)return'lvl';if(k.req.some(r=>!(ALL.find(x=>x.id===r)&&owns(ALL.find(x=>x.id===r)))))return'req';return(k.cur==='sh'?S.shards:S.ess)>=k.c?'buy':'poor'}
