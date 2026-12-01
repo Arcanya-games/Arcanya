@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='1.0.4'</script>
+<script>window.ARC_VER='1.0.6'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -2313,7 +2313,7 @@ function world(dt,t){
   if(zn===2&&Math.random()<dt*14)puff(P.position.clone().add(new THREE.Vector3((Math.random()-.5)*16,Math.random()*2,(Math.random()-.5)*16)),Math.random()<.5?'#ff7a2a':'#ffc04a',1,.6,2.5,-.6);
   if(zn===3&&Math.random()<dt*6)puff(P.position.clone().add(new THREE.Vector3((Math.random()-.5)*14,.3+Math.random(),(Math.random()-.5)*14)),'#7dff4a',1,.3,3,-.15);
   if(!DUN.on)xMinesNear(dt);if(!DUN.on){DUN.cd=(DUN.cd||0)-dt;const md=P.position.distanceTo(MINE.door);if(S.gorthrak){if(md<4.5&&!mineNear){mineNear=true;toast("⛏ Mine de Gor'Thrak : Gor'Thrak est vaincu, la mine est abandonnée.\nIl n'y a plus rien à y faire.",'#a8a0b8')}}else if(md<1.7&&DUN.cd<=0)dunEnter();else if(md<4.5&&!mineNear){mineNear=true;toast("⛏ Mine de Gor'Thrak : entre pour descendre…",'#7dff4a')}else if(md>6)mineNear=false}
-  for(const f of foxes){f.g.visible=cellOf(f.g.position.x,f.g.position.z)>=0;if(!f.g.visible)continue;const p=f.g.position,away=p.clone().sub(P.position).setY(0),d=away.length();f.wt-=dt;
+  for(const f of foxes){f.g.visible=cellOf(f.g.position.x,f.g.position.z)>=0;if(!f.g.visible)continue;if(typeof inHouseA==='function'&&inHouseA(f.g.position.x,f.g.position.z)){for(let tr=0;tr<30;tr++){const a2=Math.random()*6.283,r2=16+Math.random()*12,nx=HOUSE.x+Math.cos(a2)*r2,nz=HOUSE.z+3+Math.sin(a2)*r2,k2=cellOf(nx,nz);if(k2<0||inHouseA(nx,nz))continue;const gy=foxCell(nx,nz,hAt(nx,nz));if(gy===null)continue;f.g.position.set(nx,gy,nz);break}continue}const p=f.g.position,away=p.clone().sub(P.position).setY(0),d=away.length();f.wt-=dt;
     let sp=0;if(d<5.5){f.dir.copy(away.normalize());sp=4.2;f.idle=false}else if(d<9&&f.idle){f.g.rotation.y+=(Math.atan2(-away.x,-away.z)-f.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI>0?dt*2:-dt*2}else{if(f.wt<=0){f.wt=2+Math.random()*3;f.idle=Math.random()<.4;const a=Math.random()*6.28;f.dir.set(Math.cos(a),0,Math.sin(a))}sp=f.idle?0:1.1}
     if(sp>0){const bd=f.dir.clone();let ok=false;for(const a of [0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.6,-2.6]){const sa=(f.sa||1)*a,c=Math.cos(sa),sn=Math.sin(sa),dx=bd.x*c+bd.z*sn,dz=-bd.x*sn+bd.z*c;
         if(foxFree(p,dx,dz)){if(a)f.sa=Math.sign(sa)||1;f.dir.set(dx,0,dz);ok=true;break}}
@@ -8059,11 +8059,11 @@ function skyBiomeUpd(dt){const sm=SKY.userData.sky;if(!sm)return;const g=sm.geom
 const WEA={k:0,on:false,off:false,st:'clear',s:0,fl:0,bt:6,bolt:null,t:480+Math.random()*420,R:null,pos:null,n:1400,snd:null,sg:null};
 function rainUpd(dt){if(WEA.off){WEA.st='clear';WEA.on=false;WEA.t=1e9}WEA.t-=dt;if(WEA.t<=0){if(WEA.st==='clear'){WEA.st=Math.random()<.25?'storm':'rain';WEA.t=WEA.st==='storm'?90+Math.random()*60:100+Math.random()*80}else{WEA.st='clear';WEA.t=720+Math.random()*780}WEA.on=WEA.st!=='clear';
     if(!DUN.on)toast(WEA.st==='storm'?'⛈ Un orage éclate !':WEA.st==='rain'?'🌧 Il commence à pleuvoir…':'🌤 Le beau temps revient','#bcd4ff')}
-  const k0=cellOf(P.position.x,P.position.z),z=k0>=0?ZONE[k0]:-1,want=WEA.on&&!DUN.on&&z!==2?1:0;WEA.k+=(want-WEA.k)*Math.min(1,dt*.35);
+  const k0=cellOf(P.position.x,P.position.z),z=k0>=0?ZONE[k0]:-1,inH=!!(typeof HS!=='undefined'&&HS.inside),want=WEA.on&&!DUN.on&&z!==2&&!inH?1:0;WEA.k+=(want-WEA.k)*Math.min(1,dt*(inH?6:.35));
   if(!WEA.R){const g=new THREE.BufferGeometry();WEA.pos=new Float32Array(WEA.n*6);g.setAttribute('position',new THREE.BufferAttribute(WEA.pos,3));WEA.R=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#b8ccff',transparent:true,opacity:0,depthWrite:false,fog:true}));WEA.R.frustumCulled=false;scene.add(WEA.R);
     WEA.d=[];for(let i=0;i<WEA.n;i++)WEA.d.push({x:(Math.random()-.5)*44,y:Math.random()*26,z:(Math.random()-.5)*44,v:16+Math.random()*8})}
   WEA.s+=((WEA.st==='storm'&&want?1:0)-WEA.s)*Math.min(1,dt*.35);WEA.fl=Math.max(0,WEA.fl-dt*3.5);
-  const vis=WEA.k>.02;WEA.R.visible=vis;WEA.R.material.opacity=(.5+.25*WEA.s)*WEA.k;
+  const vis=WEA.k>.02&&!inH;WEA.R.visible=vis;WEA.R.material.opacity=(.5+.25*WEA.s)*WEA.k;
   if(WEA.s>.5){WEA.bt-=dt;if(WEA.bt<=0){WEA.bt=5+Math.random()*12;wxBolt()}}
   if(WEA.bolt){WEA.bolt.t-=dt;WEA.bolt.m.material.opacity=Math.max(0,WEA.bolt.t/.25);if(WEA.bolt.t<=0){scene.remove(WEA.bolt.m);WEA.bolt.m.geometry.dispose();WEA.bolt=null}}
   if(WEA.fx){const o=Math.min(.45,WEA.fl*.4);if(WEA.fx._o!==o){WEA.fx._o=o;WEA.fx.style.opacity=o}}
