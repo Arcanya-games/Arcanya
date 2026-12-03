@@ -381,7 +381,7 @@ body.lookOn #lookScr{display:grid}body.lookOn #mchar{display:none!important}
 <style>/* Titre ARCANYA : style Cristal contouré */.logo{animation:none!important;color:#fff!important;text-shadow:none!important}.logo span{color:#fff!important;text-shadow:3px 3px 0 #2a1060,-3px 3px 0 #2a1060,3px -3px 0 #2a1060,-3px -3px 0 #2a1060,0 3px 0 #2a1060,0 -3px 0 #2a1060,3px 0 0 #2a1060,-3px 0 0 #2a1060,0 7px 0 #160838,0 0 22px #b48cff!important}.logo span:nth-child(odd){color:#e2ccff!important}</style>
 </head>
 <body>
-<script>window.ARC_VER='1.8.6'</script>
+<script>window.ARC_VER='1.8.8'</script>
 <script>/* ===== Langue : français / English (traduction à l'affichage) ===== */(function(){
 let L='fr';try{L=localStorage.getItem('arcanya_lang')||'fr'}catch(e){}window.LANG=L;document.documentElement.lang=L;
 window.TRX=function(s){return s};
@@ -5712,7 +5712,8 @@ function arrowUpd(dt){for(const a of ARW.slice()){a.life-=dt;const m=a.m;if(a.st
   if(a.fire){m.rotation.x+=dt*8;m.rotation.y+=dt*6;if(Math.random()<.5)puff(m.position.clone(),Math.random()<.5?'#ff6a1a':'#ffd24a',1,.6,.4,-1);if(done){burst(m.position.clone(),'#ff6a1a',1.1);puff(m.position.clone(),'#ff8a2a',10,3,.5,4);scene.remove(m);ARW.splice(ARW.indexOf(a),1);continue}}
   if(done===2||a.life<=0){scene.remove(m);ARW.splice(ARW.indexOf(a),1);continue}
   if(done===1){a.stuck=1;a.life=4;puff(m.position.clone(),'#8a6a4a',3,1.5,.3)}else m.lookAt(m.position.clone().add(a.v))}}
-function despawnFar(){for(const e of enemies.slice()){if(!e.gob||e.dun)continue;if(cellOf(e.g.position.x,e.g.position.z)<0){scene.remove(e.g);e.bar.remove();enemies.splice(enemies.indexOf(e),1);if(e.home&&CAMPS.has(e.home.key))CAMPS.get(e.home.key).on=false}}}
+function despawnHouse(){if(typeof HOUSE==='undefined'||!HOUSE)return;for(const e of enemies.slice()){if(e.dun||e.boss||!e.g)continue;if(inHouseA(e.g.position.x,e.g.position.z)){scene.remove(e.g);if(e.bar)e.bar.remove();enemies.splice(enemies.indexOf(e),1)}}}setInterval(()=>{try{despawnHouse()}catch(e){}},700);
+function despawnFar(){for(const e of enemies.slice()){if(!e.dun&&!e.boss&&typeof inHouseA==='function'&&inHouseA(e.g.position.x,e.g.position.z)){scene.remove(e.g);e.bar.remove();enemies.splice(enemies.indexOf(e),1);continue}if(!e.gob||e.dun)continue;if(cellOf(e.g.position.x,e.g.position.z)<0){scene.remove(e.g);e.bar.remove();enemies.splice(enemies.indexOf(e),1);if(e.home&&CAMPS.has(e.home.key))CAMPS.get(e.home.key).on=false}}}
 function spawnGob(home,opt={}){for(let tries=0;tries<40;tries++){const ra=Math.random()*6.28,rr=opt.rider&&home.R?riderLim(home)+1+Math.random()*3:Math.random()*((home.R||5.5)-1.8),x=opt.pos?opt.pos.x:home.x+Math.sin(ra)*rr,z=opt.pos?opt.pos.z:home.z+Math.cos(ra)*rr,k=cellOf(x,z);if(k<0)return;if(!opt.pos&&(ZONE[k]!==(home.imp?2:3)||T[k]<=WL+.5||OB[k]||LAVA[k]||Math.hypot(x-home.x,z-home.z)<1.4||[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].some(([a,b])=>SOL.has(cellOf(x+a,z+b)))))continue;
   const lvl=opt.lvl||mobLvl(x,z,1),IMP=!!(home&&home.imp),m=IMP?makeImp(lvl,opt.archer?'fire':opt.rider?'rogue':'soldier'):opt.rider?makeRider(lvl):makeGoblin(lvl,opt.archer);m.g.position.set(x,opt.pos?opt.pos.y:T[k],z);m.g.rotation.y=Math.random()*6.28;scene.add(m.g);
   const bar=document.createElement('div');bar.className='eb';bar.innerHTML='<b style="color:#ff8a7a">'+(IMP?(opt.archer?'Diablotin ailé':opt.rider?'Diablotin rôdeur':'Diablotin cuirassé'):opt.rider?'Chevaucheur de loup':'Gobelin'+(opt.archer?' archer':''))+' niv.'+lvl+'</b><i style="background:#e8413c"></i>';document.body.appendChild(bar);
@@ -8879,17 +8880,17 @@ function vilUpd(dt,t){const s=vilSite();if(!s)return;if(DUN.on){if(VILL.G)VILL.G
   // on ne dessine l'intérieur d'une maison (et les lutins dedans) que quand tu es tout près : beaucoup moins de choses à afficher
   if(d<110){for(const H of A.HOUSES){const nr=Math.hypot(lx-H.o.x,lz-H.o.z)<H.o.r+3.5;if(H.I&&H.I.visible!==nr)H.I.visible=nr}for(const l of A.VIL){const v=!(l.inside&&l.inside.I&&!l.inside.I.visible);if(l.R.visible!==v)l.R.visible=v}}
   // promeneurs : quelques lutins se baladent dans le Bois violet autour de toi
-  const gnd=(x,z)=>{const wx=s.x+x*K,wz=s.z+z*K,k=cellOf(wx,wz);if(k<0||ZONE[k]!==0||LAVA[k]||T[k]<=WL+.5||SOL.has(k)||inHouseCore(wx,wz)||vilIn(wx,wz,1))return null;const h=hAt(wx,wz);return h>90?null:(h-s.h0)/K};
+  const gnd=(x,z)=>{const wx=s.x+x*K,wz=s.z+z*K,k=cellOf(wx,wz);if(k<0||ZONE[k]!==0||LAVA[k]||T[k]<=WL+.5||SOL.has(k)||inHouseCore(wx,wz)||inHouseA(wx,wz)||vilIn(wx,wz,1))return null;const h=hAt(wx,wz);return h>90?null:(h-s.h0)/K};
   const W=A.WAND;VILL.wt=(VILL.wt||0)-dt;if(VILL.wt<=0){VILL.wt=3;const pk=cellOf(px,pz),inZ=pk>=0&&ZONE[pk]===0;
-    for(const l of W)if(l.active&&!l.healing){const q=l.R.position;if(Math.hypot(s.x+q.x*K-px,s.z+q.z*K-pz)>85||gnd(q.x,q.z)===null){l.active=false;l.R.visible=false;if(l.bub)l.bub.visible=false}}
-    if(inZ&&W.filter(l=>l.active).length<4&&Math.random()<.4){const l=W.find(o=>!o.active);if(l)for(let tr=0;tr<24;tr++){const a=Math.random()*6.283,r=30+Math.random()*30,wx=px+Math.cos(a)*r,wz=pz+Math.sin(a)*r,x=(wx-s.x)/K,z=(wz-s.z)/K,g=gnd(x,z);if(g===null)continue;
+    for(const l of W)if(l.active&&!l.healing){const q=l.R.position;if((typeof HS!=='undefined'&&HS.inside)||Math.hypot(s.x+q.x*K-px,s.z+q.z*K-pz)>85||gnd(q.x,q.z)===null){l.active=false;l.R.visible=false;if(l.bub)l.bub.visible=false}}
+    if(inZ&&!(typeof HS!=='undefined'&&HS.inside)&&W.filter(l=>l.active).length<4&&Math.random()<.4){const l=W.find(o=>!o.active);if(l)for(let tr=0;tr<24;tr++){const a=Math.random()*6.283,r=30+Math.random()*30,wx=px+Math.cos(a)*r,wz=pz+Math.sin(a)*r,x=(wx-s.x)/K,z=(wz-s.z)/K,g=gnd(x,z);if(g===null)continue;
       if(W.some(o=>o.active&&Math.hypot(o.R.position.x-x,o.R.position.z-z)<18))continue;let ok=1;for(let q=0;q<6&&ok;q++){const g2=gnd(x+Math.cos(q)*1.2,z+Math.sin(q)*1.2);if(g2===null||Math.abs(g2-g)>1)ok=0}if(!ok)continue;
       l.R.position.set(x,g,z);l.R.rotation.y=Math.random()*6.283;l.wv.st='walk';l.wv.T=3+Math.random()*5;l.wv.dir=l.R.rotation.y;l.active=true;l.R.visible=true;break}}}
-  W.forEach((l,i)=>{if(!l.active)return;const q=l.R.position,dd=Math.hypot(s.x+q.x*K-px,s.z+q.z*K-pz);if(l.healing)A.bubUpd(l,ddt);else if(dd<90)A.wandTick(l,ddt,t,gnd);if(dd<65)A.vpose(l,100+i,t,ddt)});
+  if(typeof HS!=='undefined'&&HS.inside)for(const l of W)if(l.active&&!l.healing){l.active=false;l.R.visible=false;if(l.bub)l.bub.visible=false}W.forEach((l,i)=>{if(!l.active)return;const q=l.R.position,dd=Math.hypot(s.x+q.x*K-px,s.z+q.z*K-pz);if(l.healing)A.bubUpd(l,ddt);else if(dd<90)A.wandTick(l,ddt,t,gnd);if(dd<65)A.vpose(l,100+i,t,ddt)});
   // soin des lutins : si tu es blessé, le lutin le plus proche accourt et fait son rituel
   {const HE=A.HEAL;HE.cd=Math.max(0,HE.cd-dt);const gy=(x,z)=>{const h=hAt(s.x+x*K,s.z+z*K);return h>90?null:(h-s.h0)/K};
    // reste 2 secondes tranquille devant un lutin quand tu es blessé : il te propose son soin
-   let cand=null;if(!HE.on&&HE.cd<=0&&!DEAD&&!SLP.on&&S.hp<S.maxHp-.5&&!(typeof FLY!=='undefined'&&FLY.on)&&PL.spd<1.2&&Math.abs(ly-(gy(lx,lz)??ly))<1.5){let bd=2.4;const inV=Math.hypot(lx,lz)<19;
+   let cand=null;if(typeof HS!=='undefined'&&HS.inside)HE.cd=Math.max(HE.cd,1);if(!HE.on&&HE.cd<=0&&!DEAD&&!SLP.on&&S.hp<S.maxHp-.5&&!(typeof FLY!=='undefined'&&FLY.on)&&PL.spd<1.2&&Math.abs(ly-(gy(lx,lz)??ly))<1.5){let bd=2.4;const inV=Math.hypot(lx,lz)<19;
      for(const l of (inV?A.VIL:[]).concat(W.filter(o=>o.active))){if(!A.healOk(l)||(l.J&&l.J.job==='chef'))continue;const q=l.R.position,dd=Math.hypot(q.x-lx,q.z-lz);if(dd<bd){bd=dd;cand=l}}}
    if(!HE.on&&HE.cd<=0&&!DEAD&&!SLP.on&&S.hp<S.maxHp*.7&&!(typeof FLY!=='undefined'&&FLY.on)&&Math.abs(ly-(gy(lx,lz)??ly))<2.5){let bd=24,b2=null;const inV=Math.hypot(lx,lz)<21;
      for(const l of (inV?A.VIL:[]).concat(W.filter(o=>o.active))){if(!A.healOk(l)||(l.J&&l.J.job==='chef'))continue;const q=l.R.position,dd=Math.hypot(q.x-lx,q.z-lz);if(dd<bd){bd=dd;b2=l}}if(b2){A.healStart(b2,true);cand=null}}
@@ -9115,7 +9116,7 @@ let PZF=0;const _GCt=new THREE.Vector3(),_GCd=new THREE.Vector3(),_GCq=new THREE
     const py=P.position.y,vyL=vy;FALLA.vy=vy;FALLA.hag=P.position.y-hAt(P.position.x,P.position.z);FALLA.ok=!gliding&&!surfing&&!plunge&&!inWater;P.position.y+=vy*dt;
     if(vy>0){const c=ceilAt(P.position.x,P.position.z,py);if(c<P.position.y+PH){P.position.y=Math.max(py,c-PH);vy=0}}
     let gh=floorAt(P.position.x,P.position.z,py);if(surfing)gh=Math.max(gh,WL+.05);const was=onGround;
-    if(P.position.y<=gh){P.position.y=gh;vy=Math.max(0,vy);if(!was&&FALLA.f>.5&&!(vyL<-22)){FALLA.land=.3;FALLA.hard=0;puff(P.position.clone().setY(P.position.y+.1),'#8a7a6a',8,2.5,.4)}if(!was&&!plunge&&!gliding&&!surfing&&!inWater&&vyL<-22&&!DEAD&&!(typeof AEL!=='undefined'&&AEL.noFall)){const dmg=Math.max(1,Math.round((-vyL-22)*.025*S.maxHp));FALLA.land=.45;FALLA.hard=1;hurtPlayer(dmg,HBY(()=>e,()=>a&&a.src,()=>b&&(b.src||b.own||b.e)));fx('Chute !',P.position.clone().setY(P.position.y+2),'#ff8a5a',20);puff(P.position.clone().setY(P.position.y+.1),'#8a7a6a',16,4,.6)}onGround=true;if(typeof AEL!=='undefined')AEL.noFall=0}else onGround=inWater;
+    if(P.position.y<=gh){P.position.y=gh;vy=Math.max(0,vy);if(!was&&FALLA.f>.5&&!(vyL<-22)){FALLA.land=.3;FALLA.hard=0;puff(P.position.clone().setY(P.position.y+.1),'#8a7a6a',8,2.5,.4)}if(!was&&!plunge&&!gliding&&!surfing&&!inWater&&!(gh<WL-.05)&&vyL<-22&&!DEAD&&!(typeof AEL!=='undefined'&&AEL.noFall)){const dmg=Math.max(1,Math.round((-vyL-22)*.025*S.maxHp));FALLA.land=.45;FALLA.hard=1;hurtPlayer(dmg,HBY(()=>e,()=>a&&a.src,()=>b&&(b.src||b.own||b.e)));fx('Chute !',P.position.clone().setY(P.position.y+2),'#ff8a5a',20);puff(P.position.clone().setY(P.position.y+.1),'#8a7a6a',16,4,.6)}onGround=true;if(typeof AEL!=='undefined')AEL.noFall=0}else onGround=inWater;
     if(plunge&&!onGround){try{plTrail()}catch(er){}}
     if(anim&&anim.k==='dash'){try{dashTrail()}catch(er){}}
     if(onGround&&plunge){plunge=false;if(anim&&anim.k==='plunge')anim={k:'land',t:0,d:.4};const f=Math.min(2,(plungeY-P.position.y)/6);
